@@ -9,9 +9,13 @@ RUN pnpm install --frozen-lockfile
 COPY client ./client
 COPY server ./server
 RUN pnpm --filter client build
+# Only what runs goes to the image, without what builds and tests it.
+RUN rm -rf node_modules client/node_modules server/node_modules && pnpm install --frozen-lockfile --prod --filter server
 
 FROM node:22-alpine AS runtime
 WORKDIR /app
+# What Alpine fixed since the base was built. Nothing here installs packages, so the installers of the base leave too.
+RUN apk upgrade --no-cache && rm -rf /usr/local/lib/node_modules /opt/yarn-*
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/server ./server
 COPY --from=build /app/client/dist ./server/public
