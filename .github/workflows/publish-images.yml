@@ -30,6 +30,7 @@ jobs:
         with:
           context: .
           push: true
+          no-cache: ${{ github.event_name == 'workflow_dispatch' }} # asked for: from nothing, on a base of today
           tags: |
             ghcr.io/mateuseap/mixtape:latest
             ghcr.io/mateuseap/mixtape:${{ github.sha }}
